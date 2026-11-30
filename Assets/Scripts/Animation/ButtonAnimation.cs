@@ -2,12 +2,10 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class ButtonAnimation : MonoBehaviour
+public class ButtonAnimation : MonoBehaviour, IButtonAnimation
 {
-    [Header("References")]
     [SerializeField] private Image targetImage;
 
-    [Header("Selection Animation")]
     [SerializeField] private Color selectedColor = Color.gray;
     [SerializeField] private float selectedScale = 1.15f;
     [SerializeField] private float duration = 0.15f;
@@ -38,11 +36,7 @@ public class ButtonAnimation : MonoBehaviour
         if (targetImage != null)
         {
             targetImage.DOKill();
-
-            targetImage.DOColor(
-                selectedColor,
-                duration
-            );
+            targetImage.DOColor(selectedColor, duration);
         }
     }
 
@@ -58,11 +52,7 @@ public class ButtonAnimation : MonoBehaviour
         if (targetImage != null)
         {
             targetImage.DOKill();
-
-            targetImage.DOColor(
-                defaultColor,
-                duration
-            );
+            targetImage.DOColor(defaultColor, duration);
         }
     }
 

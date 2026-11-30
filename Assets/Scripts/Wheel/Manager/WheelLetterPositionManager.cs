@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Zenject;
@@ -16,11 +15,11 @@ public class WheelLetterPositionManager : MonoBehaviour
 
     [SerializeField] private float startAngle = 90f;
 
-    private WheelLetterPositionCalculator positionCalculator;
+    private IWheelLetterPositionCalculator positionCalculator;
     private readonly List<Button> buttons = new List<Button>();
 
     [Inject]
-    private void Construct(WheelLetterPositionCalculator calculator)
+    private void Construct(IWheelLetterPositionCalculator calculator)
     {
         positionCalculator = calculator;
     }
@@ -53,9 +52,16 @@ public class WheelLetterPositionManager : MonoBehaviour
             Button button = Instantiate(buttonPrefab, buttonsContainer);
             button.GetComponent<RectTransform>().anchoredPosition = positions[i];
 
-            TMP_Text label = button.GetComponentInChildren<TMP_Text>();
-            if (label != null)
-                label.text = letters[i].ToString();
+            LetterButtonView letterView = button.GetComponent<LetterButtonView>();
+
+            if (letterView == null)
+            {
+                Debug.LogError("На Button Prefab отсутствует LetterButtonView!", button);
+                Destroy(button.gameObject);
+                continue;
+            }
+
+            letterView.Initialize(i, letters[i]);
 
             buttons.Add(button);
         }

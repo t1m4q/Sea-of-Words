@@ -3,19 +3,19 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Zenject;
 
-public class LetterSelectionController : MonoBehaviour
+public class LetterSelectionController : MonoBehaviour, ISelectedWordSource
 {
-    [Header("References")]
-    [SerializeField] private LetterSelectionLineRenderer lineRenderer;
+    private ILetterSelectionLineRenderer lineRenderer;
 
     private LetterSelectionInput[] inputs;
 
     private readonly Dictionary<LetterSelectionInput, char> letterMap =
         new Dictionary<LetterSelectionInput, char>();
 
-    private readonly Dictionary<LetterSelectionInput, ButtonAnimation> buttonAnimations =
-        new Dictionary<LetterSelectionInput, ButtonAnimation>();
+    private readonly Dictionary<LetterSelectionInput, IButtonAnimation> buttonAnimations =
+        new Dictionary<LetterSelectionInput, IButtonAnimation>();
 
     private readonly List<LetterSelectionInput> selectedInputs =
         new List<LetterSelectionInput>();
@@ -25,13 +25,18 @@ public class LetterSelectionController : MonoBehaviour
     public event Action<string> SelectionChanged;
     public event Action<string> WordCompleted;
 
+    [Inject]
+    private void Construct(ILetterSelectionLineRenderer lineRenderer)
+    {
+        this.lineRenderer = lineRenderer;
+    }
+
     public void SetupAfterFrame(IReadOnlyList<char> letters)
     {
         StartCoroutine(SetupAfterFrameRoutine(letters));
     }
 
-    private IEnumerator SetupAfterFrameRoutine(
-        IReadOnlyList<char> letters)
+    private IEnumerator SetupAfterFrameRoutine(IReadOnlyList<char> letters)
     {
         yield return null;
         Setup(letters);
@@ -55,9 +60,7 @@ public class LetterSelectionController : MonoBehaviour
 
         if (inputs.Length != letters.Count)
         {
-            Debug.LogError(
-                "Количество букв не совпадает с количеством кнопок!"
-            );
+            Debug.LogError("Количество букв не совпадает с количеством кнопок!");
 
             inputs = null;
             return;
@@ -69,8 +72,7 @@ public class LetterSelectionController : MonoBehaviour
 
             letterMap.Add(input, letters[i]);
 
-            ButtonAnimation animation =
-                input.GetComponent<ButtonAnimation>();
+            IButtonAnimation animation = input.GetComponent<IButtonAnimation>();
 
             if (animation != null)
                 buttonAnimations.Add(input, animation);
@@ -133,7 +135,6 @@ public class LetterSelectionController : MonoBehaviour
 
         int selectedIndex = selectedInputs.IndexOf(input);
 
-        // Возврат только к предпоследней букве.
         if (selectedInputs.Count >= 2 &&
             selectedIndex == selectedInputs.Count - 2)
         {
@@ -141,19 +142,13 @@ public class LetterSelectionController : MonoBehaviour
             return;
         }
 
-        // Повторный выбор уже выбранной буквы игнорируется.
         if (selectedIndex >= 0)
             return;
 
         selectedInputs.Add(input);
 
-        if (buttonAnimations.TryGetValue(
-            input,
-            out ButtonAnimation animation))
-        {
-            if (animation != null)
-                animation.PlaySelect();
-        }
+        if (buttonAnimations.TryGetValue(input, out IButtonAnimation animation))
+            animation.PlaySelect();
 
         UpdateLinePoints();
 
@@ -166,13 +161,8 @@ public class LetterSelectionController : MonoBehaviour
         {
             LetterSelectionInput input = selectedInputs[i];
 
-            if (buttonAnimations.TryGetValue(
-                input,
-                out ButtonAnimation animation))
-            {
-                if (animation != null)
-                    animation.PlayDeselect();
-            }
+            if (buttonAnimations.TryGetValue(input, out IButtonAnimation animation))
+                animation.PlayDeselect();
 
             selectedInputs.RemoveAt(i);
         }
@@ -188,9 +178,7 @@ public class LetterSelectionController : MonoBehaviour
             new List<RectTransform>(selectedInputs.Count);
 
         foreach (LetterSelectionInput input in selectedInputs)
-        {
             points.Add(input.GetComponent<RectTransform>());
-        }
 
         lineRenderer.SetSelectedPoints(points);
     }
@@ -200,9 +188,7 @@ public class LetterSelectionController : MonoBehaviour
         char[] characters = new char[selectedInputs.Count];
 
         for (int i = 0; i < selectedInputs.Count; i++)
-        {
             characters[i] = letterMap[selectedInputs[i]];
-        }
 
         return new string(characters);
     }
@@ -213,13 +199,8 @@ public class LetterSelectionController : MonoBehaviour
 
         foreach (LetterSelectionInput input in selectedInputs)
         {
-            if (buttonAnimations.TryGetValue(
-                input,
-                out ButtonAnimation animation))
-            {
-                if (animation != null)
-                    animation.PlayDeselect();
-            }
+            if (buttonAnimations.TryGetValue(input, out IButtonAnimation animation))
+                animation.PlayDeselect();
         }
 
         selectedInputs.Clear();

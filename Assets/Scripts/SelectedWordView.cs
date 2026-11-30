@@ -1,29 +1,37 @@
 using TMPro;
 using UnityEngine;
+using Zenject;
 
 public class SelectedWordView : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private TMP_Text wordText;
-    [SerializeField] private LetterSelectionController selectionController;
+
+    private ISelectedWordSource selectedWordSource;
+
+    [Inject]
+    private void Construct(ISelectedWordSource selectedWordSource)
+    {
+        this.selectedWordSource = selectedWordSource;
+    }
 
     private void OnEnable()
     {
-        if (selectionController == null)
+        if (selectedWordSource == null)
         {
-            Debug.LogError("LetterSelectionController не назначен!");
+            Debug.LogError("ISelectedWordSource не внедрён!", this);
             return;
         }
 
-        selectionController.SelectionChanged += UpdateWord;
+        selectedWordSource.SelectionChanged += UpdateWord;
 
         UpdateWord(string.Empty);
     }
 
     private void OnDisable()
     {
-        if (selectionController != null)
-            selectionController.SelectionChanged -= UpdateWord;
+        if (selectedWordSource != null)
+            selectedWordSource.SelectionChanged -= UpdateWord;
     }
 
     private void UpdateWord(string word)

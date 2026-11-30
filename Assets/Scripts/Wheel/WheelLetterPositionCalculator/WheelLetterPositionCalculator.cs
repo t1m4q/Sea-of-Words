@@ -1,7 +1,7 @@
 using UnityEngine;
 using Zenject;
 
-public class WheelLetterPositionCalculator
+public class WheelLetterPositionCalculator : IWheelLetterPositionCalculator
 {
     private readonly ILetterPatternRadiusCalculator _radiusCalculator;
     private readonly ILetterPatternAngleCalculator _angleCalculator; 

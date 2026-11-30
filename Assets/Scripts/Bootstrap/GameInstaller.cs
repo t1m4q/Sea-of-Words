@@ -19,7 +19,11 @@ public class GameInstaller : MonoInstaller
             .FromComponentInHierarchy()
             .AsSingle();
         
-        Container.Bind<LetterSelectionController>()
+        Container.BindInterfacesAndSelfTo<LetterSelectionController>()
+            .FromComponentInHierarchy()
+            .AsSingle();
+        
+        Container.BindInterfacesTo<LetterSelectionLineRenderer>()
             .FromComponentInHierarchy()
             .AsSingle();
         

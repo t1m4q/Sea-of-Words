@@ -298,7 +298,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b423e887c3440c34e8e3bb749cecb701, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ButtonAnimation
-  targetImage: {fileID: 0}
+  targetImage: {fileID: 6624935825687217843}
   selectedColor: {r: 0.7075472, g: 0.7075472, b: 0.7075472, a: 1}
   selectedScale: 1.2
   duration: 0.15

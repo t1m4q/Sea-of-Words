@@ -1,7 +1,5 @@
 using Zenject;
 
-namespace Wheel
-{
     public class LetterPatternInstaller : MonoInstaller 
     {
         public override void InstallBindings()
@@ -14,8 +12,8 @@ namespace Wheel
                 .To<LetterPatternAngleCalculator>()
                 .AsSingle();
 
-            Container.Bind<WheelLetterPositionCalculator>()
-                .AsSingle(); // добавить интерфейс
+            Container.Bind<IWheelLetterPositionCalculator>()
+                .To<WheelLetterPositionCalculator>()
+                .AsSingle();
         }
     }
-}
