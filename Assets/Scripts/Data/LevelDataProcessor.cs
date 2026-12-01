@@ -15,7 +15,7 @@
     {
         string longestWord = _longestWordFinder.Find(levelData.words);
 
-        char[] characters = _wordCharacterExtractor.Extract(longestWord);
+        char[] characters = _wordCharacterExtractor.Extract(levelData.words);
 
         return new ProcessedLevelData(
             levelNumber,

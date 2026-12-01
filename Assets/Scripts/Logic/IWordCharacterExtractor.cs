@@ -1,4 +1,6 @@
-﻿public interface IWordCharacterExtractor
+﻿using System.Collections.Generic;
+
+public interface IWordCharacterExtractor
 {
-    char[] Extract(string word);
+    char[] Extract(IReadOnlyList<string> words);
 }   
