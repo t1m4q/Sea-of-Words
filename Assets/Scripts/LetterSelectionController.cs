@@ -21,6 +21,7 @@ public class LetterSelectionController : MonoBehaviour, ISelectedWordSource
         new List<LetterSelectionInput>();
 
     private bool isSelecting;
+    private bool isInputEnabled = true;
 
     public event Action<string> SelectionChanged;
     public event Action<string> WordCompleted;
@@ -29,6 +30,11 @@ public class LetterSelectionController : MonoBehaviour, ISelectedWordSource
     private void Construct(ILetterSelectionLineRenderer lineRenderer)
     {
         this.lineRenderer = lineRenderer;
+    }
+
+    public void SetInputEnabled(bool enabled)
+    {
+        isInputEnabled = enabled;
     }
 
     public void SetupAfterFrame(IReadOnlyList<char> letters)
@@ -46,6 +52,8 @@ public class LetterSelectionController : MonoBehaviour, ISelectedWordSource
     {
         Unsubscribe();
         ClearSelection();
+
+        isInputEnabled = true;
 
         letterMap.Clear();
         buttonAnimations.Clear();
@@ -88,6 +96,9 @@ public class LetterSelectionController : MonoBehaviour, ISelectedWordSource
         LetterSelectionInput input,
         Vector2 pointerPosition)
     {
+        if (!isInputEnabled)
+            return;
+
         ClearSelection();
 
         isSelecting = true;
@@ -99,7 +110,7 @@ public class LetterSelectionController : MonoBehaviour, ISelectedWordSource
 
     private void OnEntered(LetterSelectionInput input)
     {
-        if (!isSelecting)
+        if (!isInputEnabled || !isSelecting)
             return;
 
         AddLetter(input);
@@ -107,7 +118,7 @@ public class LetterSelectionController : MonoBehaviour, ISelectedWordSource
 
     private void OnDragged(Vector2 pointerPosition)
     {
-        if (!isSelecting)
+        if (!isInputEnabled || !isSelecting)
             return;
 
         lineRenderer.SetPointerPosition(pointerPosition);
@@ -115,7 +126,7 @@ public class LetterSelectionController : MonoBehaviour, ISelectedWordSource
 
     private void OnReleased()
     {
-        if (!isSelecting)
+        if (!isInputEnabled || !isSelecting)
             return;
 
         string word = GetSelectedWord();

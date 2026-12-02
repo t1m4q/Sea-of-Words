@@ -8,6 +8,7 @@ public class WordValidationController : MonoBehaviour
     [Header("References")]
     [SerializeField] private LetterSelectionController selectionController;
     [SerializeField] private WordTilesBuilder wordTilesBuilder;
+    [SerializeField] private WordCompletionAnimationController completionAnimation;
 
     private readonly HashSet<string> levelWords =
         new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -35,16 +36,16 @@ public class WordValidationController : MonoBehaviour
         foreach (string word in words)
         {
             if (!string.IsNullOrWhiteSpace(word))
-                levelWords.Add(word.Trim());
+                levelWords.Add(word.Trim().ToUpperInvariant());
         }
     }
 
     private void OnWordCompleted(string word)
     {
-        if (isLevelCompleted)
+        if (isLevelCompleted || string.IsNullOrWhiteSpace(word))
             return;
 
-        word = word.Trim();
+        word = word.Trim().ToUpperInvariant();
 
         if (!levelWords.Contains(word))
         {
@@ -52,22 +53,37 @@ public class WordValidationController : MonoBehaviour
             return;
         }
 
-        if (!foundWords.Add(word))
+        if (foundWords.Contains(word))
         {
             Debug.Log($"Слово {word} уже найдено.");
             return;
         }
 
-        if (!wordTilesBuilder.TryFillWord(word))
+        if (!wordTilesBuilder.TryGetTiles(
+            word,
+            out WordTileView[] tiles))
         {
-            foundWords.Remove(word);
-            Debug.LogWarning($"Не удалось заполнить клетки слова {word}.");
+            Debug.LogWarning($"Не найдены клетки слова {word}.");
             return;
         }
 
-        Debug.Log($"Слово {word} найдено!");
+        if (!wordTilesBuilder.TryMarkFilled(word))
+            return;
 
-        CheckLevelCompletion();
+        bool animationStarted = completionAnimation.Play(
+            tiles,
+            () => CheckLevelCompletion()
+        );
+
+        if (!animationStarted)
+        {
+            wordTilesBuilder.UnmarkFilled(word);
+            return;
+        }
+
+        foundWords.Add(word);
+
+        Debug.Log($"Слово {word} найдено!");
     }
 
     private void CheckLevelCompletion()

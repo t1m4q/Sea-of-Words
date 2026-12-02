@@ -29,52 +29,55 @@ public class WordTilesBuilder : MonoBehaviour
 
             string word = sourceWord.Trim().ToUpperInvariant();
 
-            RectTransform row = Instantiate(rowPrefab, rowsContainer);
-
-            WordTileView[] tiles = new WordTileView[word.Length];
-
-            for (int i = 0; i < word.Length; i++)
-            {
-                tiles[i] = Instantiate(tilePrefab, row);
-            }
-
             if (wordTiles.ContainsKey(word))
             {
                 Debug.LogWarning($"Слово {word} повторяется в уровне!");
                 continue;
             }
 
+            RectTransform row = Instantiate(rowPrefab, rowsContainer);
+
+            WordTileView[] tiles = new WordTileView[word.Length];
+
+            for (int i = 0; i < word.Length; i++)
+                tiles[i] = Instantiate(tilePrefab, row);
+
             wordTiles.Add(word, tiles);
         }
     }
 
-    public bool TryFillWord(string sourceWord)
+    public bool TryGetTiles(
+        string sourceWord,
+        out WordTileView[] tiles)
     {
+        tiles = null;
+
         if (string.IsNullOrWhiteSpace(sourceWord))
             return false;
 
         string word = sourceWord.Trim().ToUpperInvariant();
 
-        if (!wordTiles.TryGetValue(word, out WordTileView[] tiles))
+        return wordTiles.TryGetValue(word, out tiles);
+    }
+
+    public bool TryMarkFilled(string sourceWord)
+    {
+        if (string.IsNullOrWhiteSpace(sourceWord))
             return false;
 
-        if (!filledWords.Add(word))
-            return false;
+        return filledWords.Add(sourceWord.Trim().ToUpperInvariant());
+    }
 
-        for (int i = 0; i < word.Length; i++)
-        {
-            tiles[i].SetLetter(word[i]);
-        }
-
-        return true;
+    public void UnmarkFilled(string sourceWord)
+    {
+        if (!string.IsNullOrWhiteSpace(sourceWord))
+            filledWords.Remove(sourceWord.Trim().ToUpperInvariant());
     }
 
     private void Clear()
     {
         foreach (Transform child in rowsContainer)
-        {
             Destroy(child.gameObject);
-        }
 
         wordTiles.Clear();
         filledWords.Clear();

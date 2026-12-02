@@ -227,6 +227,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: be8b041fde74497d8cba15913fca1d7c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WordTileView
+  tileImage: {fileID: 5649073916832430906}
   letterText: {fileID: 5119530587591195110}
 --- !u!114 &5514824197642556579
 MonoBehaviour:

@@ -312,6 +312,7 @@ RectTransform:
   - {fileID: 1389656288}
   - {fileID: 1886913521}
   - {fileID: 837392717}
+  - {fileID: 2045943814}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -554,8 +555,8 @@ GameObject:
   m_Component:
   - component: {fileID: 837392717}
   - component: {fileID: 837392719}
-  - component: {fileID: 837392718}
   - component: {fileID: 837392720}
+  - component: {fileID: 837392718}
   m_Layer: 5
   m_Name: SelectedWordText
   m_TagString: Untagged
@@ -574,7 +575,8 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1720613445}
   m_Father: {fileID: 323583623}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
@@ -694,7 +696,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 258567ee22ec89941ac7198020969568, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SelectedWordView
-  wordText: {fileID: 837392718}
+  letterPrefab: {fileID: 2987261144092981852, guid: 74d92f7872828164daa27a0f53bf8481, type: 3}
+  lettersContainer: {fileID: 1720613445}
 --- !u!1 &1128793868
 GameObject:
   m_ObjectHideFlags: 0
@@ -1118,6 +1121,68 @@ MonoBehaviour:
   lineRenderer: {fileID: 1389656289}
   pointsPerSegment: 20
   smoothness: 0.2
+--- !u!1 &1720613444
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1720613445}
+  - component: {fileID: 1720613446}
+  m_Layer: 5
+  m_Name: LettersContainer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1720613445
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1720613444}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 837392717}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1720613446
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1720613444}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30649d3a9faa99c48a7b1166b86bf2a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.HorizontalLayoutGroup
+  m_Padding:
+    m_Left: 0
+    m_Right: 0
+    m_Top: 0
+    m_Bottom: 0
+  m_ChildAlignment: 4
+  m_Spacing: 5
+  m_ChildForceExpandWidth: 0
+  m_ChildForceExpandHeight: 0
+  m_ChildControlWidth: 0
+  m_ChildControlHeight: 0
+  m_ChildScaleWidth: 0
+  m_ChildScaleHeight: 0
+  m_ReverseArrangement: 0
 --- !u!1 &1804115805
 GameObject:
   m_ObjectHideFlags: 0
@@ -1247,6 +1312,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WordValidationController
   selectionController: {fileID: 237555733}
   wordTilesBuilder: {fileID: 1260347683}
+  completionAnimation: {fileID: 2045943813}
 --- !u!1 &1941343100
 GameObject:
   m_ObjectHideFlags: 0
@@ -1322,6 +1388,59 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1941343100}
   m_CullTransparentMesh: 1
+--- !u!1 &2045943812
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2045943814}
+  - component: {fileID: 2045943813}
+  m_Layer: 0
+  m_Name: WordCompletionAnimation
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2045943813
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2045943812}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 75a55d03e4b34ad4a6bf018f27652a39, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WordCompletionAnimationController
+  selectedWordView: {fileID: 837392720}
+  selectionController: {fileID: 237555733}
+  animationContainer: {fileID: 323583623}
+  flightDuration: 0.4
+  flightStagger: 0.05
+  scaleMultiplier: 1.2
+  scaleDuration: 0.05
+  holdDuration: 1
+  successColor: {r: 0, g: 1, b: 0, a: 1}
+--- !u!4 &2045943814
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2045943812}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 2.20416, y: -87.02976, z: -17280}
+  m_LocalScale: {x: 192, y: 192, z: 192}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 323583623}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
