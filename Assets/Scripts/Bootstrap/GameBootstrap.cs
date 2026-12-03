@@ -1,8 +1,9 @@
 
+using System;
 using UnityEngine;
 using Zenject;
 
-public class GameBootstrap : IInitializable
+public class GameBootstrap : IInitializable, IDisposable
 {
     private readonly PlayerModel _playerModel;
     private readonly LevelLoader _levelLoader;
@@ -11,6 +12,10 @@ public class GameBootstrap : IInitializable
     private readonly WordTilesBuilder _wordTilesBuilder;
     private readonly LetterSelectionController _letterSelectionController;
     private readonly WordValidationController _wordValidationController;
+    private readonly LevelCompleteView _levelCompleteView;
+
+    private LevelData pendingLevelData;
+    private int pendingLevelNumber;
 
     public GameBootstrap(
         PlayerModel playerModel,
@@ -19,7 +24,8 @@ public class GameBootstrap : IInitializable
         WheelLetterPositionManager wheel,
         WordTilesBuilder wordTilesBuilder,
         LetterSelectionController letterSelectionController,
-        WordValidationController wordValidationController)
+        WordValidationController wordValidationController,
+        LevelCompleteView levelCompleteView)
     {
         _playerModel = playerModel;
         _levelLoader = levelLoader;
@@ -28,17 +34,24 @@ public class GameBootstrap : IInitializable
         _wordTilesBuilder = wordTilesBuilder;
         _letterSelectionController = letterSelectionController;
         _wordValidationController = wordValidationController;
+        _levelCompleteView = levelCompleteView;
     }
 
     public void Initialize()
     {
         _wordValidationController.LevelCompleted += OnLevelCompleted;
+        _levelCompleteView.NextLevelRequested += OnNextLevelRequested;
+
+        _levelCompleteView.Hide();
 
         LoadLevel(_playerModel.CurrentLevelNumber);
     }
 
     private void OnLevelCompleted()
     {
+        if (pendingLevelData != null)
+            return;
+
         int nextLevel = _playerModel.CurrentLevelNumber + 1;
 
         LevelData levelData = _levelLoader.Load(nextLevel);
@@ -49,9 +62,28 @@ public class GameBootstrap : IInitializable
             return;
         }
 
-        _playerModel.SetCurrentLevel(nextLevel);
+        pendingLevelNumber = nextLevel;
+        pendingLevelData = levelData;
 
-        SetupLevel(nextLevel, levelData);
+        _levelCompleteView.Show(nextLevel);
+    }
+
+    private void OnNextLevelRequested()
+    {
+        if (pendingLevelData == null)
+            return;
+
+        LevelData levelData = pendingLevelData;
+        int levelNumber = pendingLevelNumber;
+
+        pendingLevelData = null;
+        pendingLevelNumber = 0;
+
+        _levelCompleteView.Hide();
+
+        _playerModel.SetCurrentLevel(levelNumber);
+
+        SetupLevel(levelNumber, levelData);
     }
 
     private void LoadLevel(int levelNumber)
@@ -71,12 +103,20 @@ public class GameBootstrap : IInitializable
 
         _wheel.Setup(processedData.Characters);
 
-        _letterSelectionController.SetupAfterFrame(processedData.Characters);
+        _letterSelectionController.SetupAfterFrame(
+            processedData.Characters
+        );
 
         _wordTilesBuilder.Build(processedData.Words);
 
         _wordValidationController.Setup(processedData.Words);
 
         Debug.Log($"Загружен уровень {levelNumber}");
+    }
+
+    public void Dispose()
+    {
+        _wordValidationController.LevelCompleted -= OnLevelCompleted;
+        _levelCompleteView.NextLevelRequested -= OnNextLevelRequested;
     }
 }

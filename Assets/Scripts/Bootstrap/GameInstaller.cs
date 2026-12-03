@@ -11,23 +11,27 @@ public class GameInstaller : MonoInstaller
 
         Container.BindInterfacesTo<GameBootstrap>()
             .AsSingle();
-        
+
         Container.Bind<PlayerModel>()
             .AsSingle();
-        
+
         Container.Bind<WordTilesBuilder>()
             .FromComponentInHierarchy()
             .AsSingle();
-        
+
         Container.BindInterfacesAndSelfTo<LetterSelectionController>()
             .FromComponentInHierarchy()
             .AsSingle();
-        
+
         Container.BindInterfacesTo<LetterSelectionLineRenderer>()
             .FromComponentInHierarchy()
             .AsSingle();
-        
+
         Container.Bind<WordValidationController>()
+            .FromComponentInHierarchy()
+            .AsSingle();
+
+        Container.Bind<LevelCompleteView>()
             .FromComponentInHierarchy()
             .AsSingle();
     }

@@ -300,7 +300,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ButtonAnimation
   targetImage: {fileID: 6624935825687217843}
   targetText: {fileID: 8308099325539573905}
-  selectedColor: {r: 0.5970096, g: 0.9811321, b: 0.75801903, a: 1}
-  selectedTextColor: {r: 0.6981132, g: 0.6981132, b: 0.6981132, a: 1}
+  selectedColor: {r: 0.46666667, g: 0.9490196, b: 0.98039216, a: 1}
+  selectedTextColor: {r: 0, g: 0, b: 0, a: 1}
   selectedScale: 1.2
   duration: 0.15
