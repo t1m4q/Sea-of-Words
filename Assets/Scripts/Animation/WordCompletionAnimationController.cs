@@ -1,5 +1,6 @@
 ﻿
 using System;
+using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
 
@@ -7,7 +8,6 @@ public class WordCompletionAnimationController : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private SelectedWordView selectedWordView;
-    [SerializeField] private LetterSelectionController selectionController;
     [SerializeField] private RectTransform animationContainer;
 
     [Header("Flight Animation")]
@@ -20,7 +20,19 @@ public class WordCompletionAnimationController : MonoBehaviour
     [SerializeField] private float holdDuration = 1f;
     [SerializeField] private Color successColor = Color.green;
 
-    private Sequence animationSequence;
+    private readonly HashSet<Sequence> activeSequences =
+        new HashSet<Sequence>();
+
+    public void PrepareForLevel(string[] words)
+    {
+        if (selectedWordView == null)
+        {
+            Debug.LogError("SelectedWordView не назначен!", this);
+            return;
+        }
+
+        selectedWordView.PrepareForLevel(words);
+    }
 
     public bool Play(
         WordTileView[] targetTiles,
@@ -29,9 +41,7 @@ public class WordCompletionAnimationController : MonoBehaviour
         if (targetTiles == null || targetTiles.Length == 0)
             return false;
 
-        if (selectedWordView == null ||
-            selectionController == null ||
-            animationContainer == null)
+        if (selectedWordView == null || animationContainer == null)
         {
             Debug.LogError(
                 "Не назначены ссылки в WordCompletionAnimationController!",
@@ -51,39 +61,74 @@ public class WordCompletionAnimationController : MonoBehaviour
             targetTiles.Length,
             out SelectedLetterView[] letters))
         {
-            Debug.LogError("Не удалось получить буквы для анимации.", this);
+            Debug.LogError(
+                "Не удалось получить буквы для анимации.",
+                this
+            );
+
             return false;
         }
 
-        selectionController.SetInputEnabled(false);
+        RectTransform[] letterTransforms =
+            new RectTransform[letters.Length];
 
-        animationSequence?.Kill();
+        RectTransform[] targetTransforms =
+            new RectTransform[targetTiles.Length];
 
-        animationSequence = DOTween.Sequence();
-
-        Vector3[] originalScales = new Vector3[targetTiles.Length];
-        
         for (int i = 0; i < letters.Length; i++)
         {
-            RectTransform letterTransform =
+            letterTransforms[i] =
                 letters[i].GetComponent<RectTransform>();
 
-            RectTransform targetTransform =
+            targetTransforms[i] =
                 targetTiles[i].GetComponent<RectTransform>();
+
+            if (letterTransforms[i] == null ||
+                targetTransforms[i] == null)
+            {
+                selectedWordView.ReturnFromAnimation(letters);
+                return false;
+            }
+        }
+
+        Sequence sequence = DOTween.Sequence();
+
+        activeSequences.Add(sequence);
+
+        bool lettersReturned = false;
+
+        void ReturnLetters()
+        {
+            if (lettersReturned)
+                return;
+
+            lettersReturned = true;
+            selectedWordView.ReturnFromAnimation(letters);
+        }
+
+        for (int i = 0; i < letters.Length; i++)
+        {
+            RectTransform letterTransform = letterTransforms[i];
 
             letterTransform.SetParent(animationContainer, true);
             letterTransform.SetAsLastSibling();
 
-            animationSequence.Insert(
+            sequence.Insert(
                 i * flightStagger,
                 letterTransform.DOMove(
-                    targetTransform.position,
+                    targetTransforms[i].position,
                     flightDuration
                 ).SetEase(Ease.InOutQuad)
             );
         }
-        
-        animationSequence.AppendCallback(() =>
+
+        Vector3[] originalScales =
+            new Vector3[targetTiles.Length];
+
+        for (int i = 0; i < targetTiles.Length; i++)
+            originalScales[i] = targetTiles[i].transform.localScale;
+
+        sequence.AppendCallback(() =>
         {
             for (int i = 0; i < targetTiles.Length; i++)
             {
@@ -91,11 +136,8 @@ public class WordCompletionAnimationController : MonoBehaviour
                 targetTiles[i].PlaySuccessVisual(successColor);
             }
 
-            selectedWordView.FinishAnimation();
+            ReturnLetters();
         });
-        
-        for (int i = 0; i < targetTiles.Length; i++)
-            originalScales[i] = targetTiles[i].transform.localScale;
 
         for (int i = 0; i < targetTiles.Length; i++)
         {
@@ -107,13 +149,13 @@ public class WordCompletionAnimationController : MonoBehaviour
                 .SetEase(Ease.OutBack);
 
             if (i == 0)
-                animationSequence.Append(scaleUp);
+                sequence.Append(scaleUp);
             else
-                animationSequence.Join(scaleUp);
+                sequence.Join(scaleUp);
         }
-        
-        animationSequence.AppendInterval(holdDuration);
-        
+
+        sequence.AppendInterval(holdDuration);
+
         for (int i = 0; i < targetTiles.Length; i++)
         {
             Tween scaleDown = targetTiles[i].transform
@@ -121,15 +163,20 @@ public class WordCompletionAnimationController : MonoBehaviour
                 .SetEase(Ease.OutQuad);
 
             if (i == 0)
-                animationSequence.Append(scaleDown);
+                sequence.Append(scaleDown);
             else
-                animationSequence.Join(scaleDown);
+                sequence.Join(scaleDown);
         }
 
-        animationSequence.OnComplete(() =>
+        sequence.OnComplete(() =>
         {
-            selectionController.SetInputEnabled(true);
             onComplete?.Invoke();
+        });
+
+        sequence.OnKill(() =>
+        {
+            ReturnLetters();
+            activeSequences.Remove(sequence);
         });
 
         return true;
@@ -137,6 +184,17 @@ public class WordCompletionAnimationController : MonoBehaviour
 
     private void OnDestroy()
     {
-        animationSequence?.Kill();
+        Sequence[] sequences =
+            new Sequence[activeSequences.Count];
+
+        activeSequences.CopyTo(sequences);
+
+        foreach (Sequence sequence in sequences)
+        {
+            if (sequence != null && sequence.IsActive())
+                sequence.Kill();
+        }
+
+        activeSequences.Clear();
     }
 }

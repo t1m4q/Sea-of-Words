@@ -96,10 +96,13 @@ public class GameBootstrap : IInitializable, IDisposable
         SetupLevel(levelNumber, levelData);
     }
 
+    
     private void SetupLevel(int levelNumber, LevelData levelData)
     {
         ProcessedLevelData processedData =
             _processor.Process(levelNumber, levelData);
+
+        _wordValidationController.PrepareLetterPool(processedData.Words);
 
         _wheel.Setup(processedData.Characters);
 
@@ -113,6 +116,7 @@ public class GameBootstrap : IInitializable, IDisposable
 
         Debug.Log($"Загружен уровень {levelNumber}");
     }
+
 
     public void Dispose()
     {

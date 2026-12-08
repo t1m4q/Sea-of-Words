@@ -23,4 +23,10 @@ public class SelectedLetterView : MonoBehaviour
 
         return letterText.text[0];
     }
+
+    public void ClearLetter()
+    {
+        if (letterText != null)
+            letterText.text = string.Empty;
+    }
 }

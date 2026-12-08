@@ -19,6 +19,12 @@ public class WordValidationController : MonoBehaviour
     public event Action LevelCompleted;
 
     private bool isLevelCompleted;
+    private int pendingAnimations;
+
+    public void PrepareLetterPool(string[] words)
+    {
+        completionAnimation.PrepareForLevel(words);
+    }
 
     public void Setup(string[] words)
     {
@@ -28,6 +34,7 @@ public class WordValidationController : MonoBehaviour
         levelWords.Clear();
         foundWords.Clear();
 
+        pendingAnimations = 0;
         isLevelCompleted = false;
 
         if (words == null)
@@ -70,20 +77,33 @@ public class WordValidationController : MonoBehaviour
         if (!wordTilesBuilder.TryMarkFilled(word))
             return;
 
+        foundWords.Add(word);
+        pendingAnimations++;
+
         bool animationStarted = completionAnimation.Play(
             tiles,
-            () => CheckLevelCompletion()
+            OnWordAnimationCompleted
         );
 
         if (!animationStarted)
         {
+            foundWords.Remove(word);
+            pendingAnimations--;
+
             wordTilesBuilder.UnmarkFilled(word);
+
             return;
         }
 
-        foundWords.Add(word);
-
         Debug.Log($"Слово {word} найдено!");
+    }
+
+    private void OnWordAnimationCompleted()
+    {
+        if (pendingAnimations > 0)
+            pendingAnimations--;
+
+        CheckLevelCompletion();
     }
 
     private void CheckLevelCompletion()
@@ -92,6 +112,12 @@ public class WordValidationController : MonoBehaviour
             return;
 
         if (foundWords.Count != levelWords.Count)
+            return;
+
+        if (pendingAnimations > 0)
+            return;
+
+        if (isLevelCompleted)
             return;
 
         isLevelCompleted = true;
