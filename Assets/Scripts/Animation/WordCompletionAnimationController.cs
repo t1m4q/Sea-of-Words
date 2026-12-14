@@ -34,6 +34,7 @@ public class WordCompletionAnimationController : MonoBehaviour
         selectedWordView.PrepareForLevel(words);
     }
 
+    // Анимация обычного отгадывания слова.
     public bool Play(
         WordTileView[] targetTiles,
         Action onComplete)
@@ -139,6 +140,71 @@ public class WordCompletionAnimationController : MonoBehaviour
             ReturnLetters();
         });
 
+        AppendScaleAnimation(sequence, targetTiles, originalScales);
+
+        sequence.OnComplete(() =>
+        {
+            onComplete?.Invoke();
+        });
+
+        sequence.OnKill(() =>
+        {
+            ReturnLetters();
+            activeSequences.Remove(sequence);
+        });
+
+        return true;
+    }
+
+    // Анимация слова, полностью открытого подсказками.
+    public bool PlayHintSuccess(
+        WordTileView[] targetTiles,
+        Action onComplete)
+    {
+        if (targetTiles == null || targetTiles.Length == 0)
+            return false;
+
+        foreach (WordTileView tile in targetTiles)
+        {
+            if (tile == null)
+                return false;
+        }
+
+        Vector3[] originalScales =
+            new Vector3[targetTiles.Length];
+
+        for (int i = 0; i < targetTiles.Length; i++)
+        {
+            originalScales[i] = targetTiles[i].transform.localScale;
+
+            targetTiles[i].PlaySuccessVisual(successColor);
+        }
+
+        Sequence sequence = DOTween.Sequence();
+
+        activeSequences.Add(sequence);
+
+        AppendScaleAnimation(sequence, targetTiles, originalScales);
+
+        sequence.OnComplete(() =>
+        {
+            onComplete?.Invoke();
+        });
+
+        sequence.OnKill(() =>
+        {
+            activeSequences.Remove(sequence);
+        });
+
+        return true;
+    }
+
+    // Общая анимация увеличения и возвращения масштаба.
+    private void AppendScaleAnimation(
+        Sequence sequence,
+        WordTileView[] targetTiles,
+        Vector3[] originalScales)
+    {
         for (int i = 0; i < targetTiles.Length; i++)
         {
             Tween scaleUp = targetTiles[i].transform
@@ -167,19 +233,6 @@ public class WordCompletionAnimationController : MonoBehaviour
             else
                 sequence.Join(scaleDown);
         }
-
-        sequence.OnComplete(() =>
-        {
-            onComplete?.Invoke();
-        });
-
-        sequence.OnKill(() =>
-        {
-            ReturnLetters();
-            activeSequences.Remove(sequence);
-        });
-
-        return true;
     }
 
     private void OnDestroy()

@@ -12,6 +12,7 @@ public class GameBootstrap : IInitializable, IDisposable
     private readonly WordTilesBuilder _wordTilesBuilder;
     private readonly LetterSelectionController _letterSelectionController;
     private readonly WordValidationController _wordValidationController;
+    private readonly WordHintController _wordHintController;
     private readonly LevelCompleteView _levelCompleteView;
 
     private LevelData pendingLevelData;
@@ -25,6 +26,7 @@ public class GameBootstrap : IInitializable, IDisposable
         WordTilesBuilder wordTilesBuilder,
         LetterSelectionController letterSelectionController,
         WordValidationController wordValidationController,
+        WordHintController wordHintController,
         LevelCompleteView levelCompleteView)
     {
         _playerModel = playerModel;
@@ -34,6 +36,7 @@ public class GameBootstrap : IInitializable, IDisposable
         _wordTilesBuilder = wordTilesBuilder;
         _letterSelectionController = letterSelectionController;
         _wordValidationController = wordValidationController;
+        _wordHintController = wordHintController;
         _levelCompleteView = levelCompleteView;
     }
 
@@ -96,7 +99,6 @@ public class GameBootstrap : IInitializable, IDisposable
         SetupLevel(levelNumber, levelData);
     }
 
-    
     private void SetupLevel(int levelNumber, LevelData levelData)
     {
         ProcessedLevelData processedData =
@@ -114,9 +116,10 @@ public class GameBootstrap : IInitializable, IDisposable
 
         _wordValidationController.Setup(processedData.Words);
 
+        _wordHintController.Setup(processedData.Words);
+
         Debug.Log($"Загружен уровень {levelNumber}");
     }
-
 
     public void Dispose()
     {

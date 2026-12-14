@@ -67,6 +67,18 @@ public class WordTilesBuilder : MonoBehaviour
 
         return filledWords.Add(sourceWord.Trim().ToUpperInvariant());
     }
+    
+    
+    public bool IsFilled(string sourceWord)
+    {
+        if (string.IsNullOrWhiteSpace(sourceWord))
+            return false;
+
+        return filledWords.Contains(
+            sourceWord.Trim().ToUpperInvariant()
+        );
+    }
+
 
     public void UnmarkFilled(string sourceWord)
     {

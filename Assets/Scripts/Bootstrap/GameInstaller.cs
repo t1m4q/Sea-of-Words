@@ -34,5 +34,13 @@ public class GameInstaller : MonoInstaller
         Container.Bind<LevelCompleteView>()
             .FromComponentInHierarchy()
             .AsSingle();
+        
+        Container.Bind<WordHintController>()
+            .FromComponentInHierarchy()
+            .AsSingle();
+        
+        Container.Bind<HintAnimationController>()
+            .FromComponentInHierarchy()
+            .AsSingle();
     }
 }

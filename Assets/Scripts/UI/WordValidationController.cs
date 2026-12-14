@@ -47,6 +47,65 @@ public class WordValidationController : MonoBehaviour
         }
     }
 
+    public bool IsWordFound(string sourceWord)
+    {
+        if (string.IsNullOrWhiteSpace(sourceWord))
+            return false;
+
+        return foundWords.Contains(
+            sourceWord.Trim().ToUpperInvariant()
+        );
+    }
+
+    // Завершение слова с помощью подсказок.
+    public bool CompleteWordFromHint(string sourceWord)
+    {
+        if (isLevelCompleted || string.IsNullOrWhiteSpace(sourceWord))
+            return false;
+
+        string word = sourceWord.Trim().ToUpperInvariant();
+
+        if (!levelWords.Contains(word) || foundWords.Contains(word))
+            return false;
+
+        if (!wordTilesBuilder.TryGetTiles(
+            word,
+            out WordTileView[] tiles))
+            return false;
+
+        foreach (WordTileView tile in tiles)
+        {
+            if (tile == null || !tile.IsLetterRevealed)
+                return false;
+        }
+
+        if (!wordTilesBuilder.TryMarkFilled(word))
+            return false;
+
+        foundWords.Add(word);
+        pendingAnimations++;
+
+        bool animationStarted = completionAnimation.PlayHintSuccess(
+            tiles,
+            OnWordAnimationCompleted
+        );
+
+        if (!animationStarted)
+        {
+            foundWords.Remove(word);
+            pendingAnimations--;
+
+            wordTilesBuilder.UnmarkFilled(word);
+
+            return false;
+        }
+
+        Debug.Log($"Слово {word} разгадано подсказками!");
+
+        return true;
+    }
+
+    // Завершение слова пользователем.
     private void OnWordCompleted(string word)
     {
         if (isLevelCompleted || string.IsNullOrWhiteSpace(word))
