@@ -23,6 +23,12 @@ public class HintAnimationController : MonoBehaviour
     [SerializeField] private float tilePressDuration = 0.08f;
     [SerializeField] private float letterAnimationDuration = 0.2f;
 
+    [Header("Hint Colors")]
+    [SerializeField] private Color revealedTileColor =
+        new Color(1f, 0.55f, 0.1f);
+
+    [SerializeField] private Color revealedLetterColor = Color.white;
+
     private Sequence hintSequence;
 
     private Vector3 hintButtonDefaultScale;
@@ -57,7 +63,11 @@ public class HintAnimationController : MonoBehaviour
 
         if (fingerPointer == null || fingerImage == null)
         {
-            Debug.LogError("Не назначены ссылки на палец в HintAnimationController!", this);
+            Debug.LogError(
+                "Не назначены ссылки на палец в HintAnimationController!",
+                this
+            );
+
             return false;
         }
 
@@ -65,6 +75,8 @@ public class HintAnimationController : MonoBehaviour
 
         RectTransform tileTransform =
             targetTile.GetComponent<RectTransform>();
+
+        Image tileImage = targetTile.GetComponent<Image>();
 
         TMP_Text letterText =
             targetTile.GetComponentInChildren<TMP_Text>(true);
@@ -79,15 +91,13 @@ public class HintAnimationController : MonoBehaviour
 
         Color fingerColor = fingerImage.color;
 
-        Color letterColor = Color.white;
         Vector3 letterDefaultScale = Vector3.one;
 
         if (letterText != null)
         {
-            letterColor = letterText.color;
             letterDefaultScale = letterText.transform.localScale;
 
-            Color hiddenColor = letterColor;
+            Color hiddenColor = revealedLetterColor;
             hiddenColor.a = 0f;
 
             letterText.color = hiddenColor;
@@ -96,7 +106,6 @@ public class HintAnimationController : MonoBehaviour
         }
 
         fingerPointer.gameObject.SetActive(true);
-
         fingerPointer.localScale = fingerDefaultScale;
 
         fingerImage.color = new Color(
@@ -165,8 +174,8 @@ public class HintAnimationController : MonoBehaviour
         if (letterText != null)
         {
             hintSequence.Append(
-                letterText.DOFade(
-                    letterColor.a,
+                letterText.DOColor(
+                    revealedLetterColor,
                     letterAnimationDuration
                 )
             );
@@ -176,6 +185,16 @@ public class HintAnimationController : MonoBehaviour
                     letterDefaultScale,
                     letterAnimationDuration
                 ).SetEase(Ease.OutBack)
+            );
+        }
+
+        if (tileImage != null)
+        {
+            hintSequence.Join(
+                tileImage.DOColor(
+                    revealedTileColor,
+                    letterAnimationDuration
+                )
             );
         }
 

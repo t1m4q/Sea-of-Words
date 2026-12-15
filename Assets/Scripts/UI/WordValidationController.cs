@@ -7,6 +7,7 @@ public class WordValidationController : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private LetterSelectionController selectionController;
+    [SerializeField] private SelectedWordView selectedWordView;
     [SerializeField] private WordTilesBuilder wordTilesBuilder;
     [SerializeField] private WordCompletionAnimationController completionAnimation;
 
@@ -36,6 +37,8 @@ public class WordValidationController : MonoBehaviour
 
         pendingAnimations = 0;
         isLevelCompleted = false;
+
+        selectionController.SetInputEnabled(true);
 
         if (words == null)
             return;
@@ -116,12 +119,14 @@ public class WordValidationController : MonoBehaviour
         if (!levelWords.Contains(word))
         {
             Debug.Log($"Слова {word} нет в уровне.");
+            PlayWrongWordAnimation();
             return;
         }
 
         if (foundWords.Contains(word))
         {
             Debug.Log($"Слово {word} уже найдено.");
+            PlayWrongWordAnimation();
             return;
         }
 
@@ -130,11 +135,15 @@ public class WordValidationController : MonoBehaviour
             out WordTileView[] tiles))
         {
             Debug.LogWarning($"Не найдены клетки слова {word}.");
+            PlayWrongWordAnimation();
             return;
         }
 
         if (!wordTilesBuilder.TryMarkFilled(word))
+        {
+            PlayWrongWordAnimation();
             return;
+        }
 
         foundWords.Add(word);
         pendingAnimations++;
@@ -151,10 +160,30 @@ public class WordValidationController : MonoBehaviour
 
             wordTilesBuilder.UnmarkFilled(word);
 
+            selectionController.ClearSelection();
+
             return;
         }
 
         Debug.Log($"Слово {word} найдено!");
+    }
+
+    private void PlayWrongWordAnimation()
+    {
+        selectionController.SetInputEnabled(false);
+
+        bool animationStarted = selectedWordView != null &&
+            selectedWordView.PlayWrongWordAnimation(() =>
+            {
+                selectionController.ClearSelection();
+                selectionController.SetInputEnabled(true);
+            });
+
+        if (!animationStarted)
+        {
+            selectionController.ClearSelection();
+            selectionController.SetInputEnabled(true);
+        }
     }
 
     private void OnWordAnimationCompleted()

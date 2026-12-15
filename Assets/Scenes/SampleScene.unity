@@ -1067,6 +1067,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SelectedWordView
   letterPrefab: {fileID: 2987261144092981852, guid: 74d92f7872828164daa27a0f53bf8481, type: 3}
   lettersContainer: {fileID: 1720613445}
+  wrongColor: {r: 1, g: 0, b: 0, a: 1}
+  colorDuration: 0.65
+  shakeDuration: 0.3
+  shakeStrength: 35
+  shakeVibrato: 35
 --- !u!1 &989002123
 GameObject:
   m_ObjectHideFlags: 0
@@ -1603,15 +1608,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HintAnimationController
   hintButton: {fileID: 1869395342}
-  buttonPressScale: 0.9
-  buttonPressDuration: 0.1
+  buttonPressScale: 1.3
+  buttonPressDuration: 0.3
   fingerPointer: {fileID: 678373806}
   fingerImage: {fileID: 678373807}
   fingerOffset: {x: 0, y: 0}
-  fingerMoveDuration: 0.5
-  tilePressScale: 0.9
-  tilePressDuration: 0.08
+  fingerMoveDuration: 0.6
+  tilePressScale: 1.3
+  tilePressDuration: 0.1
   letterAnimationDuration: 0.2
+  revealedTileColor: {r: 1, g: 0.55, b: 0.1, a: 1}
+  revealedLetterColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &1389656287
 GameObject:
   m_ObjectHideFlags: 0
@@ -2338,6 +2345,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WordValidationController
   selectionController: {fileID: 237555733}
+  selectedWordView: {fileID: 837392720}
   wordTilesBuilder: {fileID: 1260347683}
   completionAnimation: {fileID: 2045943813}
 --- !u!114 &1886913523

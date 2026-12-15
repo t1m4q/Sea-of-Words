@@ -124,17 +124,34 @@ public class LetterSelectionController : MonoBehaviour, ISelectedWordSource
         lineRenderer.SetPointerPosition(pointerPosition);
     }
 
+    private void ClearSelectedButtons()
+    {
+        foreach (LetterSelectionInput input in selectedInputs)
+        {
+            if (buttonAnimations.TryGetValue(input, out IButtonAnimation animation))
+                animation.PlayDeselect();
+        }
+
+        selectedInputs.Clear();
+    }
+    
     private void OnReleased()
     {
         if (!isInputEnabled || !isSelecting)
             return;
 
         string word = GetSelectedWord();
-
         isSelecting = false;
 
+        if (lineRenderer != null)
+            lineRenderer.Clear();
+
         if (!string.IsNullOrEmpty(word))
+        {
             WordCompleted?.Invoke(word);
+            ClearSelectedButtons();
+            return;
+        }
 
         ClearSelection();
     }
@@ -204,7 +221,7 @@ public class LetterSelectionController : MonoBehaviour, ISelectedWordSource
         return new string(characters);
     }
 
-    private void ClearSelection()
+    public void ClearSelection()
     {
         isSelecting = false;
 
