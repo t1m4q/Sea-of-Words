@@ -18,6 +18,7 @@ public class WordValidationController : MonoBehaviour
         new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
     public event Action LevelCompleted;
+    public event Action<WordTileView[]> WordFound;
 
     private bool isLevelCompleted;
     private int pendingAnimations;
@@ -90,7 +91,7 @@ public class WordValidationController : MonoBehaviour
 
         bool animationStarted = completionAnimation.PlayHintSuccess(
             tiles,
-            OnWordAnimationCompleted
+            () => OnWordAnimationCompleted(tiles)
         );
 
         if (!animationStarted)
@@ -150,7 +151,7 @@ public class WordValidationController : MonoBehaviour
 
         bool animationStarted = completionAnimation.Play(
             tiles,
-            OnWordAnimationCompleted
+            () => OnWordAnimationCompleted(tiles)
         );
 
         if (!animationStarted)
@@ -186,8 +187,11 @@ public class WordValidationController : MonoBehaviour
         }
     }
 
-    private void OnWordAnimationCompleted()
+    // Вызывается после полного завершения анимации слова.
+    private void OnWordAnimationCompleted(WordTileView[] tiles)
     {
+        WordFound?.Invoke(tiles);
+
         if (pendingAnimations > 0)
             pendingAnimations--;
 

@@ -15,6 +15,16 @@ public class GameInstaller : MonoInstaller
         Container.Bind<PlayerModel>()
             .AsSingle();
 
+        Container.Bind<CoinModel>()
+            .AsSingle();
+
+        Container.BindInterfacesAndSelfTo<CoinService>()
+            .AsSingle();
+
+        Container.Bind<CoinView>()
+            .FromComponentInHierarchy()
+            .AsSingle();
+
         Container.Bind<WordTilesBuilder>()
             .FromComponentInHierarchy()
             .AsSingle();
@@ -34,11 +44,11 @@ public class GameInstaller : MonoInstaller
         Container.Bind<LevelCompleteView>()
             .FromComponentInHierarchy()
             .AsSingle();
-        
+
         Container.Bind<WordHintController>()
             .FromComponentInHierarchy()
             .AsSingle();
-        
+
         Container.Bind<HintAnimationController>()
             .FromComponentInHierarchy()
             .AsSingle();
